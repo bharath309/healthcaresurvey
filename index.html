@@ -368,7 +368,8 @@
   <div class="success card" id="successPanel">
     <h2>Thank you!</h2>
     <p>Your response has been recorded. Your practitioner expertise is invaluable for improving AI-based fraud detection systems.</p>
-    <div class="data-box">
+    <p id="autoSavedNote" style="display:none; color:#059669; font-size:14px; margin-top:8px; font-weight:600;">Your response was submitted automatically — you're all done. No further action needed.</p>
+    <div class="data-box" id="manualBox">
       <strong>Response Data (for researcher):</strong>
       <p style="font-size:12px; color:#666; margin-top:4px;">Copy this and email to <a href="mailto:bharath.p90@gmail.com">bharath.p90@gmail.com</a></p>
       <textarea id="responseData" readonly></textarea>
@@ -451,10 +452,28 @@ function submitSurvey() {
     data.comments[`DR${i}`] = document.querySelector(`textarea[name="dr${i}_comments"]`).value;
   }
 
-  // Show success
+  // Submit to backend (automatic collection), then show success
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Submitting...';
+  const SB_URL = 'https://civvfctljnxnstojrcvo.supabase.co/rest/v1/survey_responses';
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdnZmY3Rsam54bnN0b2pyY3ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5OTMxOTgsImV4cCI6MjA5OTU2OTE5OH0.PmB7X2mpX_tBHIDR4obAylXCFe09XzvS-GlWfRTCbYM';
+  fetch(SB_URL, {
+    method: 'POST',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY,
+               'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify({ payload: data })
+  }).then(function(r) { showSuccess(data, r.ok); })
+    .catch(function() { showSuccess(data, false); });
+}
+
+function showSuccess(data, saved) {
   document.getElementById('surveyForm').style.display = 'none';
   document.getElementById('successPanel').style.display = 'block';
   document.getElementById('responseData').value = JSON.stringify(data, null, 2);
+  if (saved) {
+    document.getElementById('autoSavedNote').style.display = 'block';
+    document.getElementById('manualBox').style.display = 'none';
+  }
 }
 
 function copyData() {
