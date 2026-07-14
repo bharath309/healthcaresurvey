@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Healthcare Fraud Detection — Design Requirements Validation Survey</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f5f7fa; color: #1a1a2e; line-height: 1.6; }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+  .header { background: linear-gradient(135deg, #1a3a5c, #2d6a9f); color: white; padding: 32px 28px; border-radius: 12px 12px 0 0; }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .header p { font-size: 14px; opacity: 0.9; }
+  .header .time { display: inline-block; background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; font-size: 13px; margin-top: 12px; }
+  .card { background: white; border-radius: 0 0 12px 12px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  .section { margin-bottom: 32px; }
+  .section-title { font-size: 16px; font-weight: 700; color: #1a3a5c; margin-bottom: 4px; }
+  .section-desc { font-size: 13px; color: #666; margin-bottom: 16px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #2d6a9f; box-shadow: 0 0 0 3px rgba(45,106,159,0.12); }
+  .dr-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+  .dr-block h3 { font-size: 15px; font-weight: 700; color: #1a3a5c; margin-bottom: 4px; }
+  .dr-block .dr-desc { font-size: 13px; color: #555; margin-bottom: 14px; }
+  .likert-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .likert-row .q-text { font-size: 14px; font-weight: 500; }
+  .likert-scale { display: flex; gap: 0; justify-content: space-between; }
+  .likert-scale label { flex: 1; text-align: center; cursor: pointer; padding: 8px 2px; border: 1px solid #e2e8f0; font-size: 12px; color: #555; transition: all 0.15s; }
+  .likert-scale label:first-child { border-radius: 6px 0 0 6px; }
+  .likert-scale label:last-child { border-radius: 0 6px 6px 0; }
+  .likert-scale label:hover { background: #eef4fb; }
+  .likert-scale input { display: none; }
+  .likert-scale input:checked + span { background: #2d6a9f; color: white; display: block; margin: -8px -2px; padding: 8px 2px; border-radius: 4px; }
+  .likert-labels { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px; padding: 0 4px; }
+  .open-q { margin-top: 12px; }
+  .open-q label { font-size: 13px; font-weight: 500; color: #444; }
+  .open-q textarea { margin-top: 4px; height: 60px; resize: vertical; }
+  .consent { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 16px; margin-bottom: 24px; font-size: 13px; }
+  .consent label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+  .consent input[type="checkbox"] { margin-top: 3px; }
+  .btn { background: #2d6a9f; color: white; border: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; }
+  .btn:hover { background: #1a3a5c; }
+  .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .success { display: none; text-align: center; padding: 40px 20px; }
+  .success h2 { color: #059669; margin-bottom: 8px; }
+  .success .data-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin-top: 20px; text-align: left; }
+  .success textarea { width: 100%; height: 200px; font-family: monospace; font-size: 12px; margin-top: 8px; }
+  .copy-btn { background: #059669; color: white; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; margin-top: 8px; font-size: 13px; }
+  .required::after { content: ' *'; color: #e53e3e; }
+  .progress { height: 4px; background: #e2e8f0; border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+  .progress-bar { height: 100%; background: #2d6a9f; transition: width 0.3s; width: 0%; }
+  @media (max-width: 480px) { .likert-scale label { font-size: 10px; padding: 6px 1px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>AI-Driven Healthcare Fraud Prevention</h1>
+    <p>Design Requirements Validation Survey</p>
+    <span class="time">⏱ Estimated: 5 minutes</span>
+  </div>
+  <div class="card" id="surveyForm">
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+    <p style="font-size:14px; color:#444; margin-bottom:20px;">
+      This survey validates five design requirements for AI-based healthcare fraud detection systems,
+      identified through qualitative interviews with 15 healthcare professionals. Your expert assessment
+      helps determine whether these requirements resonate with broader practitioner experience.
+    </p>
+
+    <!-- DEMOGRAPHICS -->
+    <div class="section" data-section="1">
+      <div class="section-title">Background Information</div>
+      <div class="section-desc">Help us understand your professional context.</div>
+      <div class="field">
+        <label class="required">Primary role</label>
+        <select id="role" required>
+          <option value="">Select your role...</option>
+          <option>Healthcare Administrator / Executive</option>
+          <option>Compliance Officer</option>
+          <option>Fraud Analyst / Investigator</option>
+          <option>IT / Health Informatics Professional</option>
+          <option>Revenue Cycle / Billing Manager</option>
+          <option>Auditor (Internal or External)</option>
+          <option>Consultant / Vendor</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="required">Years of experience in healthcare fraud detection or related area</label>
+        <select id="experience" required>
+          <option value="">Select...</option>
+          <option>1-3 years</option>
+          <option>4-7 years</option>
+          <option>8-15 years</option>
+          <option>15+ years</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="required">Institution type</label>
+        <select id="institution" required>
+          <option value="">Select...</option>
+          <option>Large hospital system (500+ beds)</option>
+          <option>Medium hospital (100-499 beds)</option>
+          <option>Small hospital / clinic (&lt;100 beds)</option>
+          <option>Health insurance / payer</option>
+          <option>Government agency</option>
+          <option>Consulting / vendor</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Does your organization currently use ML/AI for fraud detection?</label>
+        <select id="currentML">
+          <option value="">Select...</option>
+          <option>Yes, fully deployed</option>
+          <option>Yes, in pilot/evaluation</option>
+          <option>No, but actively considering</option>
+          <option>No, not currently considering</option>
+          <option>Unsure</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- DESIGN REQUIREMENTS -->
+    <div class="section" data-section="2">
+      <div class="section-title">Design Requirements Assessment</div>
+      <div class="section-desc">Rate each requirement on a 1-7 scale across two dimensions: (a) how relevant it is to your organization's needs, and (b) how feasible it would be to implement in your context.</div>
+
+      <!-- DR1 -->
+      <div class="dr-block">
+        <h3>DR1: Adaptive Algorithms</h3>
+        <div class="dr-desc">ML models that automatically evolve as fraud tactics change, with modular architecture allowing institutions to swap, compare, and retrain algorithms without specialized data science expertise.</div>
+        <div class="likert-row">
+          <span class="q-text">Relevance to your organization's needs:</span>
+          <div class="likert-scale" data-name="dr1_relevance">
+            <label><input type="radio" name="dr1_relevance" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr1_relevance" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr1_relevance" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr1_relevance" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr1_relevance" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr1_relevance" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr1_relevance" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not relevant</span><span>Somewhat</span><span>Extremely relevant</span></div>
+        </div>
+        <div class="likert-row">
+          <span class="q-text">Feasibility in your institutional context:</span>
+          <div class="likert-scale" data-name="dr1_feasibility">
+            <label><input type="radio" name="dr1_feasibility" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr1_feasibility" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr1_feasibility" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr1_feasibility" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr1_feasibility" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr1_feasibility" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr1_feasibility" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not feasible</span><span>Somewhat</span><span>Highly feasible</span></div>
+        </div>
+        <div class="open-q"><label>Comments (optional):</label><textarea name="dr1_comments" placeholder="Any thoughts on this requirement..."></textarea></div>
+      </div>
+
+      <!-- DR2 -->
+      <div class="dr-block">
+        <h3>DR2: Privacy-Preserving Cross-Institutional Data Sharing</h3>
+        <div class="dr-desc">Federated architectures and HIPAA-compliant anonymization enabling institutions to learn from each other's fraud patterns without sharing raw patient data.</div>
+        <div class="likert-row">
+          <span class="q-text">Relevance to your organization's needs:</span>
+          <div class="likert-scale" data-name="dr2_relevance">
+            <label><input type="radio" name="dr2_relevance" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr2_relevance" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr2_relevance" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr2_relevance" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr2_relevance" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr2_relevance" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr2_relevance" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not relevant</span><span>Somewhat</span><span>Extremely relevant</span></div>
+        </div>
+        <div class="likert-row">
+          <span class="q-text">Feasibility in your institutional context:</span>
+          <div class="likert-scale" data-name="dr2_feasibility">
+            <label><input type="radio" name="dr2_feasibility" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr2_feasibility" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr2_feasibility" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr2_feasibility" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr2_feasibility" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr2_feasibility" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr2_feasibility" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not feasible</span><span>Somewhat</span><span>Highly feasible</span></div>
+        </div>
+        <div class="open-q"><label>Comments (optional):</label><textarea name="dr2_comments" placeholder="Any thoughts on this requirement..."></textarea></div>
+      </div>
+
+      <!-- DR3 -->
+      <div class="dr-block">
+        <h3>DR3: Predictive Fraud Prevention</h3>
+        <div class="dr-desc">Real-time risk scoring at the point of claims submission (pre-payment), rather than retrospective detection after payment has been made.</div>
+        <div class="likert-row">
+          <span class="q-text">Relevance to your organization's needs:</span>
+          <div class="likert-scale" data-name="dr3_relevance">
+            <label><input type="radio" name="dr3_relevance" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr3_relevance" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr3_relevance" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr3_relevance" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr3_relevance" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr3_relevance" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr3_relevance" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not relevant</span><span>Somewhat</span><span>Extremely relevant</span></div>
+        </div>
+        <div class="likert-row">
+          <span class="q-text">Feasibility in your institutional context:</span>
+          <div class="likert-scale" data-name="dr3_feasibility">
+            <label><input type="radio" name="dr3_feasibility" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr3_feasibility" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr3_feasibility" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr3_feasibility" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr3_feasibility" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr3_feasibility" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr3_feasibility" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not feasible</span><span>Somewhat</span><span>Highly feasible</span></div>
+        </div>
+        <div class="open-q"><label>Comments (optional):</label><textarea name="dr3_comments" placeholder="Any thoughts on this requirement..."></textarea></div>
+      </div>
+
+      <!-- DR4 -->
+      <div class="dr-block">
+        <h3>DR4: Tiered Training Programs</h3>
+        <div class="dr-desc">Training and interpretability calibrated to institutional capacity — large institutions with data science teams receive different support than smaller ones relying on general IT staff.</div>
+        <div class="likert-row">
+          <span class="q-text">Relevance to your organization's needs:</span>
+          <div class="likert-scale" data-name="dr4_relevance">
+            <label><input type="radio" name="dr4_relevance" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr4_relevance" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr4_relevance" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr4_relevance" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr4_relevance" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr4_relevance" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr4_relevance" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not relevant</span><span>Somewhat</span><span>Extremely relevant</span></div>
+        </div>
+        <div class="likert-row">
+          <span class="q-text">Feasibility in your institutional context:</span>
+          <div class="likert-scale" data-name="dr4_feasibility">
+            <label><input type="radio" name="dr4_feasibility" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr4_feasibility" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr4_feasibility" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr4_feasibility" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr4_feasibility" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr4_feasibility" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr4_feasibility" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not feasible</span><span>Somewhat</span><span>Highly feasible</span></div>
+        </div>
+        <div class="open-q"><label>Comments (optional):</label><textarea name="dr4_comments" placeholder="Any thoughts on this requirement..."></textarea></div>
+      </div>
+
+      <!-- DR5 -->
+      <div class="dr-block">
+        <h3>DR5: Regulatory Standardization</h3>
+        <div class="dr-desc">Standardized evaluation metrics, certification standards, and regulatory clarity for ML-based fraud detection — reducing the uncertainty that currently blocks institutional investment.</div>
+        <div class="likert-row">
+          <span class="q-text">Relevance to your organization's needs:</span>
+          <div class="likert-scale" data-name="dr5_relevance">
+            <label><input type="radio" name="dr5_relevance" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr5_relevance" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr5_relevance" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr5_relevance" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr5_relevance" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr5_relevance" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr5_relevance" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not relevant</span><span>Somewhat</span><span>Extremely relevant</span></div>
+        </div>
+        <div class="likert-row">
+          <span class="q-text">Feasibility in your institutional context:</span>
+          <div class="likert-scale" data-name="dr5_feasibility">
+            <label><input type="radio" name="dr5_feasibility" value="1"><span>1</span></label>
+            <label><input type="radio" name="dr5_feasibility" value="2"><span>2</span></label>
+            <label><input type="radio" name="dr5_feasibility" value="3"><span>3</span></label>
+            <label><input type="radio" name="dr5_feasibility" value="4"><span>4</span></label>
+            <label><input type="radio" name="dr5_feasibility" value="5"><span>5</span></label>
+            <label><input type="radio" name="dr5_feasibility" value="6"><span>6</span></label>
+            <label><input type="radio" name="dr5_feasibility" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Not feasible</span><span>Somewhat</span><span>Highly feasible</span></div>
+        </div>
+        <div class="open-q"><label>Comments (optional):</label><textarea name="dr5_comments" placeholder="Any thoughts on this requirement..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- OVERALL + MISSING -->
+    <div class="section" data-section="3">
+      <div class="section-title">Overall Assessment</div>
+      <div class="dr-block">
+        <div class="likert-row">
+          <span class="q-text">Overall, how well do these five requirements capture the most important needs for AI-based fraud detection in healthcare?</span>
+          <div class="likert-scale" data-name="overall_completeness">
+            <label><input type="radio" name="overall_completeness" value="1"><span>1</span></label>
+            <label><input type="radio" name="overall_completeness" value="2"><span>2</span></label>
+            <label><input type="radio" name="overall_completeness" value="3"><span>3</span></label>
+            <label><input type="radio" name="overall_completeness" value="4"><span>4</span></label>
+            <label><input type="radio" name="overall_completeness" value="5"><span>5</span></label>
+            <label><input type="radio" name="overall_completeness" value="6"><span>6</span></label>
+            <label><input type="radio" name="overall_completeness" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Very poorly</span><span>Moderately</span><span>Extremely well</span></div>
+        </div>
+        <div class="likert-row">
+          <span class="q-text">How likely would you be to adopt a system built around these requirements?</span>
+          <div class="likert-scale" data-name="adoption_likelihood">
+            <label><input type="radio" name="adoption_likelihood" value="1"><span>1</span></label>
+            <label><input type="radio" name="adoption_likelihood" value="2"><span>2</span></label>
+            <label><input type="radio" name="adoption_likelihood" value="3"><span>3</span></label>
+            <label><input type="radio" name="adoption_likelihood" value="4"><span>4</span></label>
+            <label><input type="radio" name="adoption_likelihood" value="5"><span>5</span></label>
+            <label><input type="radio" name="adoption_likelihood" value="6"><span>6</span></label>
+            <label><input type="radio" name="adoption_likelihood" value="7"><span>7</span></label>
+          </div>
+          <div class="likert-labels"><span>Very unlikely</span><span>Neutral</span><span>Very likely</span></div>
+        </div>
+        <div class="open-q">
+          <label>Are there any critical requirements missing from this list?</label>
+          <textarea name="missing_requirements" placeholder="Requirements we may have overlooked..."></textarea>
+        </div>
+        <div class="open-q" style="margin-top:12px">
+          <label>Which single requirement would have the biggest impact on your organization?</label>
+          <select id="biggest_impact">
+            <option value="">Select...</option>
+            <option value="DR1">DR1: Adaptive Algorithms</option>
+            <option value="DR2">DR2: Privacy-Preserving Data Sharing</option>
+            <option value="DR3">DR3: Predictive Prevention</option>
+            <option value="DR4">DR4: Tiered Training</option>
+            <option value="DR5">DR5: Regulatory Standardization</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONAL: TRY THE FRAMEWORK -->
+    <div class="section" data-section="4">
+      <div style="background:#f0f7ff; border:1px solid #bcd7f0; border-radius:10px; padding:16px 18px; font-size:13px; color:#333;">
+        <strong style="color:#1a3a5c;">Optional — for technical respondents:</strong>
+        These five requirements are operationalized in the open-source
+        <a href="https://github.com/bharath309/healthfraudml" target="_blank" rel="noopener">HealthFraudML framework</a>.
+        You can <a href="https://colab.research.google.com/github/bharath309/healthfraudml/blob/main/examples/healthfraudml_demo.ipynb" target="_blank" rel="noopener">run the demo notebook in your browser</a>
+        (Google Colab, no installation needed). Exploring the code is entirely optional and does not affect your survey responses.
+      </div>
+    </div>
+
+    <!-- CONSENT -->
+    <div class="consent">
+      <label>
+        <input type="checkbox" id="consent">
+        I understand that my responses are anonymous and will be used for academic research on AI-driven healthcare fraud prevention. I consent to participate in this survey.
+      </label>
+    </div>
+
+    <button class="btn" id="submitBtn" onclick="submitSurvey()" disabled>Submit Survey</button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success card" id="successPanel">
+    <h2>Thank you!</h2>
+    <p>Your response has been recorded. Your practitioner expertise is invaluable for improving AI-based fraud detection systems.</p>
+    <div class="data-box">
+      <strong>Response Data (for researcher):</strong>
+      <p style="font-size:12px; color:#666; margin-top:4px;">Copy this and email to <a href="mailto:bharath.p90@gmail.com">bharath.p90@gmail.com</a></p>
+      <textarea id="responseData" readonly></textarea>
+      <button class="copy-btn" onclick="copyData()">Copy to Clipboard</button>
+      <span id="copyConfirm" style="display:none; color:#059669; font-size:13px; margin-left:8px;">Copied!</span>
+    </div>
+    <p style="font-size:13px; color:#555; margin-top:20px;">
+      Curious about the framework these requirements shaped? Explore
+      <a href="https://github.com/bharath309/healthfraudml" target="_blank" rel="noopener">HealthFraudML on GitHub</a>
+      or <a href="https://colab.research.google.com/github/bharath309/healthfraudml/blob/main/examples/healthfraudml_demo.ipynb" target="_blank" rel="noopener">try the demo notebook</a> in your browser.
+    </p>
+  </div>
+</div>
+
+<script>
+// Enable submit when consent checked
+document.getElementById('consent').addEventListener('change', function() {
+  document.getElementById('submitBtn').disabled = !this.checked;
+});
+
+// Progress bar
+function updateProgress() {
+  const radios = document.querySelectorAll('.likert-scale');
+  let answered = 0;
+  radios.forEach(scale => {
+    const name = scale.dataset.name;
+    if (document.querySelector(`input[name="${name}"]:checked`)) answered++;
+  });
+  const total = radios.length; // 12 Likert items
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', updateProgress));
+
+function submitSurvey() {
+  // Validate required fields
+  const role = document.getElementById('role').value;
+  const exp = document.getElementById('experience').value;
+  const inst = document.getElementById('institution').value;
+  if (!role || !exp || !inst) {
+    alert('Please fill in all required background fields (marked with *).');
+    return;
+  }
+
+  // Check all Likert scales answered
+  const scales = ['dr1_relevance','dr1_feasibility','dr2_relevance','dr2_feasibility',
+    'dr3_relevance','dr3_feasibility','dr4_relevance','dr4_feasibility',
+    'dr5_relevance','dr5_feasibility','overall_completeness','adoption_likelihood'];
+  for (const s of scales) {
+    if (!document.querySelector(`input[name="${s}"]:checked`)) {
+      alert('Please rate all design requirements before submitting.');
+      return;
+    }
+  }
+
+  // Collect data
+  const data = {
+    timestamp: new Date().toISOString(),
+    demographics: {
+      role: role,
+      experience: exp,
+      institution: inst,
+      currentML: document.getElementById('currentML').value
+    },
+    ratings: {},
+    comments: {},
+    overall: {
+      completeness: document.querySelector('input[name="overall_completeness"]:checked').value,
+      adoption_likelihood: document.querySelector('input[name="adoption_likelihood"]:checked').value,
+      biggest_impact: document.getElementById('biggest_impact').value,
+      missing_requirements: document.querySelector('textarea[name="missing_requirements"]').value
+    }
+  };
+
+  for (let i = 1; i <= 5; i++) {
+    data.ratings[`DR${i}`] = {
+      relevance: parseInt(document.querySelector(`input[name="dr${i}_relevance"]:checked`).value),
+      feasibility: parseInt(document.querySelector(`input[name="dr${i}_feasibility"]:checked`).value)
+    };
+    data.comments[`DR${i}`] = document.querySelector(`textarea[name="dr${i}_comments"]`).value;
+  }
+
+  // Show success
+  document.getElementById('surveyForm').style.display = 'none';
+  document.getElementById('successPanel').style.display = 'block';
+  document.getElementById('responseData').value = JSON.stringify(data, null, 2);
+}
+
+function copyData() {
+  const ta = document.getElementById('responseData');
+  ta.select();
+  document.execCommand('copy');
+  document.getElementById('copyConfirm').style.display = 'inline';
+  setTimeout(() => document.getElementById('copyConfirm').style.display = 'none', 2000);
+}
+</script>
+</body>
+</html>
